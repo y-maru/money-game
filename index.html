@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おかいもの">
+<title>おかいもの ごっこ</title>
+<style>
+:root{
+  --c: 10.5vmin;               /* 10円玉の直径。ほかのお金はこれを基準に実物比で拡大縮小 */
+  --bg:#fff8e7; --ink:#4a3b2a; --accent:#ff8a3d; --accent-d:#c95f1c;
+  --ok:#2f9e60; --ng:#e5534b;
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Hiragino Sans","Rounded Mplus 1c",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink)}
+body{position:fixed;inset:0}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;touch-action:manipulation}
+.screen{position:absolute;inset:0;display:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen.active{display:flex}
+.big-btn{background:var(--accent);color:#fff;font-weight:900;font-size:6vmin;padding:2.5vmin 9vmin;border-radius:99px;box-shadow:0 1.2vmin 0 var(--accent-d)}
+.big-btn:active{transform:translateY(1vmin);box-shadow:0 .2vmin 0 var(--accent-d)}
+.sub-btn{background:#fff;font-weight:700;font-size:3.2vmin;padding:1.6vmin 4vmin;border-radius:99px;box-shadow:0 .6vmin 0 #e6d3b3}
+
+/* 長押しボタン（おうちの人用） */
+.lp{position:relative;overflow:hidden}
+.lp::after{content:"";position:absolute;left:0;bottom:0;height:.8vmin;width:0;background:var(--accent)}
+.lp.pressing::after{width:100%;transition:width 1s linear}
+
+/* ---------- タイトル ---------- */
+#title{flex-direction:column;align-items:center;justify-content:center;gap:4vmin;touch-action:manipulation}
+#title h1{font-size:10vmin;font-weight:900;letter-spacing:.05em;color:#d9480f;text-shadow:0 .8vmin 0 #ffd8a8}
+.title-items{display:flex;gap:3vmin}
+.title-items svg{width:16vmin;height:16vmin}
+.title-msg{font-size:3.2vmin;color:var(--ng);font-weight:700;text-align:center;min-height:4vmin}
+#openSettings{position:absolute;right:3vmin;bottom:3vmin;font-size:2.6vmin;background:#fff;padding:1.4vmin 2.6vmin;border-radius:2vmin;box-shadow:0 .5vmin 0 #e6d3b3}
+
+/* ---------- ゲーム ---------- */
+#game{touch-action:none}
+.game{flex:1;display:grid;gap:2vmin;padding:1.6vmin 2.5vmin 2.5vmin;min-height:0;
+  grid-template-columns:minmax(0,34fr) minmax(0,66fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"bar bar" "item tray" "wallet wallet"}
+@media (orientation:portrait){
+  .game{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "item" "tray" "wallet"}
+  .item-card{flex-direction:row;gap:4vmin}
+}
+.bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;gap:2vmin}
+#homeBtn{width:8vmin;height:8vmin;border-radius:2vmin;background:#fff;box-shadow:0 .5vmin 0 #e6d3b3;display:grid;place-items:center}
+#homeBtn svg{width:5vmin;height:5vmin}
+#progress{display:flex;gap:1.6vmin}
+#progress .dot{width:5vmin;height:5vmin;border-radius:50%;border:.6vmin solid #f0c48a;background:#fff;display:grid;place-items:center}
+#progress .dot.done{background:#ffb703;border-color:#f08c00}
+#progress .dot.done svg{width:3.4vmin;height:3.4vmin}
+#progress .dot.now{border-color:var(--accent);transform:scale(1.15)}
+.bar-level{min-width:8vmin;font-size:2.8vmin;font-weight:900;background:#fff;border-radius:99px;padding:1vmin 2.4vmin;box-shadow:0 .5vmin 0 #e6d3b3}
+.tabs{display:flex;gap:1.6vmin;background:#fff;padding:1.2vmin;border-radius:99px;box-shadow:0 .6vmin 0 #f0d9b5}
+.tab{font-size:3.6vmin;font-weight:900;padding:1.6vmin 3.4vmin;border-radius:99px;color:#a08a70}
+.tab[aria-selected="true"]{background:#ffb703;color:#fff;box-shadow:0 .5vmin 0 #f08c00}
+.level-desc{font-size:3.4vmin;font-weight:700;margin-top:-2vmin;color:#8a6a40}
+.pchips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.pchip{font-size:12px;font-weight:900;background:#fff4e0;border-radius:6px;padding:2px 6px}
+.pchip i{font-style:normal;font-weight:700;color:#a08a70;margin-left:3px;font-size:10px}
+.pchip.ng{background:#ffe3e3;color:var(--ng);text-decoration:line-through}
+.pinput{width:100%;font:inherit;font-size:14px;padding:6px;border:2px solid #e6d3b3;border-radius:8px;-webkit-user-select:text;user-select:text}
+.levels-sum{margin-top:12px;line-height:1.9;font-weight:700}
+.levels-sum .ng{color:var(--ng)}
+
+.item-card{grid-area:item;background:#fff;border-radius:3vmin;box-shadow:0 .8vmin 0 #f0d9b5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vmin;min-height:0}
+.item-card.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#itemImg svg{width:24vmin;height:24vmin;display:block}
+#itemName{font-size:4.4vmin;font-weight:900}
+#itemPrice{font-size:10vmin;font-weight:900;color:#d9480f;line-height:1.1}
+#itemPrice small{font-size:5vmin;margin-left:.5vmin}
+
+.tray-wrap{grid-area:tray;display:flex;gap:2vmin;min-height:0}
+.zone{position:relative;display:flex;align-items:center;justify-content:center;padding:2.5vmin;border-radius:3vmin;min-height:0}
+.tray{flex:1;background:linear-gradient(#d7e8f5,#b9d3e8);border:.8vmin solid #8fb3d1;box-shadow:inset 0 1vmin 2vmin rgba(0,0,0,.15)}
+.tray-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.6vmin;font-weight:700;color:#6f93b3;pointer-events:none;text-align:center}
+.pay-col{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vmin;width:21vmin}
+#payBtn{width:20vmin;height:20vmin;border-radius:50%;background:var(--accent);color:#fff;font-size:6vmin;font-weight:900;box-shadow:0 1.2vmin 0 var(--accent-d)}
+#payBtn:active{transform:translateY(1vmin);box-shadow:0 .2vmin 0 var(--accent-d)}
+#trayTotal{font-size:3.4vmin;font-weight:900;background:#fff;border-radius:2vmin;padding:1vmin 2vmin;white-space:nowrap}
+
+.wallet{grid-area:wallet;min-height:28vmin;background:linear-gradient(#b97c4d,#8d5832);box-shadow:0 .8vmin 0 #6b4024}
+.wallet::before{content:"";position:absolute;inset:1.4vmin;border:.45vmin dashed rgba(255,230,200,.55);border-radius:2vmin;pointer-events:none}
+.wallet-tag{position:absolute;left:3vmin;top:-2.4vmin;background:#6b4024;color:#ffe8cc;font-weight:900;font-size:3vmin;padding:.6vmin 2.4vmin;border-radius:99px;z-index:2}
+.zone.hot{outline:1vmin solid #ffd43b;outline-offset:-.5vmin}
+
+.coins{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2.4vmin 4vmin;width:100%;position:relative;z-index:1}
+.group{display:flex;align-items:center}
+.money{width:calc(var(--c) * var(--k));flex:none;filter:drop-shadow(0 .5vmin .3vmin rgba(0,0,0,.3));touch-action:none;cursor:grab}
+.money svg{display:block;width:100%;height:auto;pointer-events:none}
+.money.lifted{opacity:.2}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;filter:drop-shadow(0 1.6vmin 1.2vmin rgba(0,0,0,.35));will-change:transform}
+.ghost svg{display:block;width:100%;height:auto}
+
+/* フィードバック */
+.feedback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(60,40,20,.25);z-index:40;touch-action:none}
+.feedback.show{display:flex}
+.bubble{background:#fff;border-radius:4vmin;padding:4vmin 7vmin;font-size:7.5vmin;font-weight:900;text-align:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1);border:1vmin solid}
+.bubble.ok{color:var(--ok);border-color:var(--ok)}
+.bubble.ng{color:var(--ng);border-color:var(--ng)}
+.bubble small{display:block;font-size:3.4vmin;color:var(--ink);margin-top:1.5vmin;font-weight:700}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.confetti{position:fixed;top:-3vmin;width:2vmin;height:3vmin;z-index:45;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- おわり ---------- */
+#result{flex-direction:column;align-items:center;justify-content:center;gap:4vmin;touch-action:manipulation}
+#result h2{font-size:8vmin;font-weight:900;color:#d9480f}
+.bought{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
+.bought div{background:#fff;border-radius:2vmin;padding:1.5vmin;text-align:center;font-size:2.8vmin;font-weight:700;box-shadow:0 .5vmin 0 #f0d9b5}
+.bought svg{width:14vmin;height:14vmin;display:block}
+.row{display:flex;gap:3vmin}
+
+/* ---------- せってい ---------- */
+#settings{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:none;justify-content:center}
+#settings.active{display:block}
+.set-inner{max-width:980px;margin:0 auto;padding:3vmin 3vmin 8vmin;font-size:16px}
+.set-inner h2{font-size:26px;margin:24px 0 12px}
+.set-inner h2:first-child{margin-top:0}
+.set-note{font-size:14px;color:#8a7560;margin-bottom:10px;line-height:1.6}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 0 #f0d9b5}
+.srow{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #f3e6d0}
+.srow:last-child{border-bottom:none}
+.srow .sm{width:110px;display:flex;justify-content:center}
+.srow .sm .money{--c:52px;filter:none}
+.srow .sl{font-weight:900;font-size:20px;width:90px}
+.step{width:48px;height:48px;border-radius:50%;background:#ffe8cc;font-size:28px;font-weight:900;line-height:1}
+.cnt{font-size:24px;font-weight:900;width:48px;text-align:center}
+.wtotal{font-size:20px;font-weight:900;text-align:right;padding-top:8px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.icard{background:#fff;border-radius:14px;padding:10px;box-shadow:0 3px 0 #f0d9b5;display:flex;flex-direction:column;align-items:center;gap:6px;border:3px solid transparent}
+.icard.off{opacity:.45}
+.icard svg{width:80px;height:80px}
+.icard .nm{font-weight:900}
+.icard input[type=number]{width:90px;font:inherit;font-size:18px;padding:6px;border:2px solid #e6d3b3;border-radius:8px;text-align:right;-webkit-user-select:text;user-select:text}
+.icard .st{font-size:12px;font-weight:700}
+.icard .st.ok{color:var(--ok)} .icard .st.ng{color:var(--ng)}
+.icard label{display:flex;align-items:center;gap:6px;font-size:14px}
+.icard input[type=checkbox]{width:22px;height:22px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:18px}
+.opt input{width:26px;height:26px}
+.set-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:24px}
+.set-actions button{font-size:18px;padding:12px 26px;border-radius:99px;font-weight:900}
+#saveSettings{background:var(--accent);color:#fff}
+#resetSettings{background:#fff;box-shadow:0 3px 0 #e6d3b3}
+.warn{color:var(--ng);font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<!-- グラデーション定義は1か所にまとめる（display:none の中だと Safari で参照できなくなるため） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gCopper" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f6b885"/><stop offset=".55" stop-color="#c8743c"/><stop offset="1" stop-color="#93501f"/></radialGradient>
+    <radialGradient id="gSilver" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d3d9de"/><stop offset="1" stop-color="#959ea8"/></radialGradient>
+    <radialGradient id="gGold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#dcb84e"/><stop offset="1" stop-color="#a8842a"/></radialGradient>
+    <radialGradient id="gPale" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fdf9e6"/><stop offset=".6" stop-color="#ddd5ad"/><stop offset="1" stop-color="#b6ac7c"/></radialGradient>
+    <linearGradient id="gBill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edff"/><stop offset=".5" stop-color="#c5d1f4"/><stop offset="1" stop-color="#d6edf5"/></linearGradient>
+    <clipPath id="ballClip"><circle cx="100" cy="100" r="76"/></clipPath>
+  </defs>
+</svg>
+
+<section id="title" class="screen active">
+  <h1>おかいもの ごっこ</h1>
+  <div class="title-items" id="titleItems"></div>
+  <div class="tabs" id="levelTabs" role="tablist"></div>
+  <button class="big-btn" id="startBtn">はじめる</button>
+  <div class="title-msg" id="titleMsg"></div>
+  <button id="openSettings" class="lp">おうちの ひとへ ⚙ せってい（ながおし）</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="game">
+    <div class="bar">
+      <button id="homeBtn" class="lp" aria-label="タイトルへ（ながおし）"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#d9480f"/></svg></button>
+      <div id="progress"></div>
+      <div class="bar-level" id="barLevel"></div>
+    </div>
+    <div class="item-card" id="itemCard">
+      <div id="itemImg"></div>
+      <div>
+        <div id="itemName"></div>
+        <div id="itemPrice"></div>
+      </div>
+    </div>
+    <div class="tray-wrap">
+      <div id="tray" class="zone tray">
+        <div class="tray-label" id="trayLabel">ここに お金を おいてね</div>
+        <div class="coins"></div>
+      </div>
+      <div class="pay-col">
+        <div id="trayTotal"></div>
+        <button id="payBtn">はらう</button>
+      </div>
+    </div>
+    <div id="wallet" class="zone wallet">
+      <div class="wallet-tag">おサイフ</div>
+      <div class="coins"></div>
+    </div>
+  </div>
+  <div id="feedback" class="feedback"></div>
+</section>
+
+<section id="result" class="screen">
+  <h2>ぜんぶ かえたね！</h2>
+  <div class="bought" id="bought"></div>
+  <div class="row">
+    <button class="big-btn" id="againBtn">もういちど</button>
+    <button class="sub-btn" id="toTitleBtn">おわる</button>
+  </div>
+</section>
+
+<section id="settings" class="screen">
+  <div class="set-inner">
+    <h2>おサイフに 入れる お金</h2>
+    <p class="set-note">1もんごとに、おサイフは この まいすうに もどります。</p>
+    <div class="card" id="setWallet"></div>
+
+    <h2>かうもの</h2>
+    <p class="set-note">品物ごとに値段の候補を持っていて、選んだレベルに合う値段が1つ選ばれます。値段はカンマ区切りで編集できます（10円単位）。<br>Lv の数字はその値段が出るレベルです。赤い値段は今のおサイフではぴったり払えないため出題されません。</p>
+    <div class="items" id="setItems"></div>
+    <div class="card levels-sum" id="setWarn"></div>
+
+    <h2>そのほか</h2>
+    <div class="card">
+      <label class="opt"><input type="checkbox" id="optTotal"> トレーの 合計金額を 表示する</label>
+      <label class="opt"><input type="checkbox" id="optTap"> タップでも お金を 移動できる（ドラッグが むずかしい こむけ）</label>
+      <label class="opt"><input type="checkbox" id="optSpeech"> よみあげ（しなものと ねだん、けっか）</label>
+      <label class="opt"><input type="checkbox" id="optSound"> こうかおん</label>
+    </div>
+    <div class="set-actions">
+      <button id="resetSettings">はじめの せっていに もどす</button>
+      <button id="saveSettings">ほぞんして もどる</button>
+    </div>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const ROUNDS = 5;
+const DENOMS = [1000, 500, 100, 50, 10];
+/* 10円玉の直径を1としたときの表示幅（硬貨は実寸比、千円札は画面に収まる大きさに調整） */
+const K = {10:1, 50:21/23.5, 100:22.6/23.5, 500:26.5/23.5, 1000:2.9};
+
+/* ================= お金のイラスト ================= */
+function sprig(x, y, dir){
+  let s = '';
+  for (let i = -1; i <= 1; i++) s += `<ellipse cx="${x}" cy="${y+i*11}" rx="3.2" ry="6.5" fill="#83411a" opacity=".7" transform="rotate(${dir*25} ${x} ${y+i*11})"/>`;
+  return s;
+}
+function ring(r, n, rad, fill, op){
+  let s = '';
+  for (let i = 0; i < n; i++){ const a = i/n*Math.PI*2; s += `<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" r="${rad}" fill="${fill}" opacity="${op}"/>`; }
+  return s;
+}
+function sakura(cx, cy){
+  let s = '';
+  for (let i = 0; i < 5; i++){ const a = -Math.PI/2 + i/5*Math.PI*2; s += `<circle cx="${(cx+Math.cos(a)*4.5).toFixed(1)}" cy="${(cy+Math.sin(a)*4.5).toFixed(1)}" r="3.6" fill="#a7afb7"/>`; }
+  return s + `<circle cx="${cx}" cy="${cy}" r="2" fill="#7d868f"/>`;
+}
+const T = 'text-anchor="middle" font-weight="900" font-family="Hiragino Maru Gothic ProN, Hiragino Sans, sans-serif"';
+const MONEY_SVG = {
+  10: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gCopper)" stroke="#6e3415" stroke-width="2"/><circle cx="50" cy="50" r="40" fill="none" stroke="#7d3c18" stroke-width="1.5" opacity=".6"/>${sprig(21,50,-1)}${sprig(79,50,1)}<text x="50" y="61" ${T} font-size="31" fill="#6e3415">10</text></svg>`,
+  50: `<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M2,50a48,48 0 1,0 96,0a48,48 0 1,0 -96,0Z M40,50a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z" fill="url(#gSilver)" stroke="#6f7881" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="none" stroke="#6f7881" stroke-width="1.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#7f8891" stroke-width="1.2" opacity=".6"/><text x="50" y="35" ${T} font-size="22" fill="#59616a">50</text></svg>`,
+  100:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gSilver)" stroke="#6f7881" stroke-width="2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#7f8891" stroke-width="1.2" opacity=".6"/>${sakura(50,24)}<text x="50" y="66" ${T} font-size="27" fill="#59616a">100</text></svg>`,
+  500:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gGold)" stroke="#8a6a1c" stroke-width="2"/>${ring(40,28,1.3,'#8a6a1c',.55)}<circle cx="50" cy="50" r="32" fill="url(#gPale)" stroke="#8a7d4c" stroke-width="1.5"/><text x="50" y="59" ${T} font-size="24" fill="#6b5a22">500</text></svg>`,
+  1000:`<svg viewBox="0 0 200 100"><rect x="1" y="1" width="198" height="98" rx="5" fill="url(#gBill)" stroke="#5b6fa8" stroke-width="2"/><rect x="7" y="7" width="186" height="86" rx="3" fill="none" stroke="#7d8fc4" stroke-width="1.5" stroke-dasharray="4 2"/><circle cx="152" cy="50" r="29" fill="#eef2ff" stroke="#9fb0de" stroke-width="2"/><text x="152" y="47" ${T} font-size="11" fill="#5b6fa8">こども</text><text x="152" y="61" ${T} font-size="11" fill="#5b6fa8">ぎんこう</text><text x="30" y="26" ${T} font-size="14" fill="#3f5193">1000</text><text x="68" y="62" ${T} font-size="34" fill="#2f3f7a">1000</text><text x="68" y="83" ${T} font-size="14" fill="#3f5193">円</text><text x="176" y="91" ${T} font-size="9" fill="#3f5193">1000</text></svg>`,
+};
+
+/* ================= 買うもののイラスト ================= */
+function soccerSVG(){
+  const pent = (cx, cy, r, rot) => Array.from({length:5}, (_,i) => { const a = rot + i*Math.PI*2/5; return `${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`; }).join(' ');
+  let lines = '', outs = '';
+  for (let i = 0; i < 5; i++){
+    const a = -Math.PI/2 + i*Math.PI*2/5;
+    const x1 = 100+Math.cos(a)*22, y1 = 100+Math.sin(a)*22, x2 = 100+Math.cos(a)*50, y2 = 100+Math.sin(a)*50;
+    lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    outs += `<polygon points="${pent(100+Math.cos(a)*68, 100+Math.sin(a)*68, 20, a+Math.PI)}"/>`;
+    const b = a + Math.PI/5;
+    lines += `<line x1="${(100+Math.cos(b)*58).toFixed(1)}" y1="${(100+Math.sin(b)*58).toFixed(1)}" x2="${(100+Math.cos(b)*76).toFixed(1)}" y2="${(100+Math.sin(b)*76).toFixed(1)}"/>`;
+  }
+  return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="76" fill="#fff"/><g clip-path="url(#ballClip)"><g stroke="#37474f" stroke-width="3">${lines}</g><g fill="#263238">${outs}<polygon points="${pent(100,100,22,-Math.PI/2)}"/></g></g><circle cx="100" cy="100" r="76" fill="none" ${S}/><ellipse cx="72" cy="66" rx="10" ry="16" fill="#fff" opacity=".5" transform="rotate(35 72 66)"/></svg>`;
+}
+const S = 'stroke="#5a3e36" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const ITEMS = [
+  {id:'pencil', name:'えんぴつ', prices:[30,50,60,80,100,110], svg:`<svg viewBox="0 0 200 200"><g transform="rotate(-30 100 100)"><rect x="22" y="84" width="24" height="32" rx="7" fill="#f48fb1" ${S}/><rect x="42" y="82" width="14" height="36" fill="#b0bec5" ${S}/><rect x="54" y="84" width="86" height="32" fill="#4fc3f7" ${S}/><path d="M56 96H138M56 105H138" stroke="#2a9fd6" stroke-width="3"/><path d="M140 84 178 100 140 116Z" fill="#f5deb3" ${S}/><path d="M165 94.5 178 100 165 105.5Z" fill="#5a3e36"/></g></svg>`},
+  {id:'apple', name:'りんご', prices:[100,120,150,160,170,200], svg:`<svg viewBox="0 0 200 200"><path d="M100 62C100 46 104 36 110 28" fill="none" stroke="#6d4c41" stroke-width="8" stroke-linecap="round"/><path d="M100 64C70 42 30 56 32 102C34 150 70 178 100 162C130 178 166 150 168 102C170 56 130 42 100 64Z" fill="#e53935" ${S}/><path d="M110 40C126 22 150 25 156 35C140 50 120 52 110 40Z" fill="#7cc35a" stroke="#3a7d2a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="66" cy="92" rx="10" ry="18" fill="#fff" opacity=".45" transform="rotate(20 66 92)"/></svg>`},
+  {id:'onigiri', name:'おにぎり', prices:[100,120,130,140,150,200,260], svg:`<svg viewBox="0 0 200 200"><path d="M100 30C114 30 176 132 170 152C164 172 36 172 30 152C24 132 86 30 100 30Z" fill="#fff" ${S}/><rect x="70" y="118" width="60" height="54" rx="6" fill="#2e3b2f" ${S}/><circle cx="84" cy="90" r="3" fill="#e0e0e0"/><circle cx="112" cy="76" r="3" fill="#e0e0e0"/><circle cx="122" cy="100" r="3" fill="#e0e0e0"/></svg>`},
+  {id:'juice', name:'ジュース', prices:[100,120,130,140,150,170,200], svg:`<svg viewBox="0 0 200 200"><path d="M108 56 124 16 142 20" fill="none" stroke="#ef5350" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 62H142L130 178H70Z" fill="#ffa726" ${S}/><path d="M62 98H138L135 132H65Z" fill="#fff3e0"/><circle cx="100" cy="115" r="11" fill="#ffb300" stroke="#e65100" stroke-width="3"/><path d="M100 104V126M89 115H111" stroke="#e65100" stroke-width="2"/><rect x="50" y="50" width="100" height="16" rx="8" fill="#fff" ${S}/></svg>`},
+  {id:'icecream', name:'アイス', prices:[100,150,160,180,200,250,300], svg:`<svg viewBox="0 0 200 200"><path d="M62 98H138L100 188Z" fill="#e8b46a" ${S}/><path d="M80 108 106 150M102 102 122 130M120 108 94 150M100 102 80 130" stroke="#b9823a" stroke-width="3"/><path d="M58 98C50 70 70 40 100 40C130 40 150 70 142 98C135 106 125 96 118 104C110 112 100 100 92 106C84 112 75 100 66 106C60 108 58 102 58 98Z" fill="#f8bbd0" ${S}/><ellipse cx="80" cy="66" rx="7" ry="12" fill="#fff" opacity=".5" transform="rotate(30 80 66)"/><path d="M102 30C104 18 110 12 118 10" fill="none" stroke="#5a3e36" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="36" r="10" fill="#e53935" stroke="#5a3e36" stroke-width="3"/></svg>`},
+  {id:'donut', name:'ドーナツ', prices:[100,150,180,200,230,250,280], svg:`<svg viewBox="0 0 200 200"><circle cx="100" cy="105" r="72" fill="#d9a05b" ${S}/><circle cx="100" cy="105" r="58" fill="#f06292"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i/8*Math.PI*2+.3;return `<circle cx="${(100+Math.cos(a)*56).toFixed(1)}" cy="${(105+Math.sin(a)*56).toFixed(1)}" r="9" fill="#f06292"/>`}).join('')}${[['#fff59d',70,80,20],['#81d4fa',130,84,-30],['#a5d6a7',140,125,60],['#fff',72,135,-50],['#ce93d8',100,62,10],['#fff59d',112,150,40],['#81d4fa',58,108,80],['#fff',142,100,0]].map(([c,x,y,r])=>`<rect x="${x-6}" y="${y-2.5}" width="12" height="5" rx="2.5" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('')}<circle cx="100" cy="105" r="27" fill="#d9a05b"/><circle cx="100" cy="105" r="19" fill="#fff" ${S}/></svg>`},
+  {id:'burger', name:'ハンバーガー', prices:[300,350,380,400,450,460,500,600], svg:`<svg viewBox="0 0 200 200"><path d="M40 140H160C160 162 145 172 100 172C55 172 40 162 40 140Z" fill="#e6a85a" ${S}/><rect x="34" y="118" width="132" height="26" rx="13" fill="#7b4a2e" ${S}/><path d="M36 112H164L158 124 140 116 124 130 108 116 92 128 76 116 60 126 44 116Z" fill="#ffca28" stroke="#5a3e36" stroke-width="3" stroke-linejoin="round"/><path d="M30 110Q40 96 50 108Q60 96 70 108Q80 96 90 108Q100 96 110 108Q120 96 130 108Q140 96 150 108Q160 96 170 110Z" fill="#8bc34a" stroke="#5a3e36" stroke-width="3" stroke-linejoin="round"/><path d="M36 104C36 60 70 40 100 40C130 40 164 60 164 104Z" fill="#f0b060" ${S}/>${[[72,66,-20],[96,56,0],[122,64,20],[84,82,-10],[112,80,15],[140,84,30],[60,86,-30]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.6" fill="#fff8e1" transform="rotate(${r} ${x} ${y})"/>`).join('')}</svg>`},
+  {id:'cake', name:'ケーキ', prices:[300,350,360,380,400,500,550,600,700], svg:`<svg viewBox="0 0 200 200"><ellipse cx="100" cy="172" rx="84" ry="13" fill="#e3f2fd" ${S}/><path d="M160 92 180 72V144L160 164Z" fill="#f2c470" ${S}/><rect x="40" y="92" width="120" height="72" fill="#fbe0a0" ${S}/><rect x="42" y="118" width="116" height="13" fill="#fff"/>${[58,84,110,136].map(x=>`<ellipse cx="${x}" cy="124.5" rx="8" ry="5" fill="#ef5350"/>`).join('')}<path d="M40 92H160L180 72H60Z" fill="#fff" ${S}/><ellipse cx="112" cy="78" rx="20" ry="8" fill="#fff" stroke="#5a3e36" stroke-width="3"/><path d="M112 44C96 44 92 62 112 78C132 62 128 44 112 44Z" fill="#e53935" ${S}/><path d="M102 44 112 50 122 44 112 38Z" fill="#66bb6a" stroke="#2e7d32" stroke-width="2" stroke-linejoin="round"/><circle cx="106" cy="58" r="1.6" fill="#ffeb3b"/><circle cx="117" cy="56" r="1.6" fill="#ffeb3b"/><circle cx="112" cy="66" r="1.6" fill="#ffeb3b"/></svg>`},
+  {id:'ramen', name:'ラーメン', prices:[500,600,650,700,750,800], svg:`<svg viewBox="0 0 200 200"><path d="M70 50C62 40 78 32 70 20M100 46C92 36 108 28 100 16M130 50C122 40 138 32 130 20" fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linecap="round"/><rect x="132" y="60" width="20" height="34" rx="2" fill="#263238" ${S} transform="rotate(12 142 77)"/><ellipse cx="100" cy="98" rx="78" ry="20" fill="#f2c27b" ${S}/><path d="M44 100C54 92 64 106 74 98S94 104 104 96M86 106C96 98 106 110 116 102S136 106 148 98" fill="none" stroke="#ffe082" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="94" rx="15" ry="9" fill="#fff" stroke="#5a3e36" stroke-width="3"/><path d="M64 94C64 90 72 89 73 93S68 98 66 95" fill="none" stroke="#f06292" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="120" cy="92" rx="15" ry="9" fill="#fff" stroke="#5a3e36" stroke-width="3"/><ellipse cx="121" cy="92" rx="7" ry="5" fill="#ffb300"/><path d="M160 24 112 104M172 30 122 108" stroke="#a1683a" stroke-width="6" stroke-linecap="round"/><path d="M22 98C22 150 55 182 100 182C145 182 178 150 178 98C178 110 140 118 100 118C60 118 22 110 22 98Z" fill="#e53935" ${S}/><path d="M34 132C70 146 130 146 166 132" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 6"/></svg>`},
+  {id:'cola', name:'コーラ', prices:[100,150,160,200,210,260], svg:`<svg viewBox="0 0 200 200"><rect x="86" y="14" width="28" height="18" rx="4" fill="#e53935" ${S}/><path d="M90 32H110V44C110 52 134 60 134 80V170C134 180 128 186 120 186H80C72 186 66 180 66 170V80C66 60 90 52 90 44Z" fill="#e8f4fa" ${S}/><path d="M68 76H132V170C132 178 126 184 120 184H80C74 184 68 178 68 170Z" fill="#5d3420"/><rect x="66" y="100" width="68" height="40" fill="#e53935" ${S}/><text x="100" y="127" ${T} font-size="17" fill="#fff">コーラ</text><circle cx="84" cy="156" r="3" fill="#fff" opacity=".5"/><circle cx="114" cy="166" r="2.5" fill="#fff" opacity=".5"/><circle cx="104" cy="88" r="2.5" fill="#fff" opacity=".5"/><path d="M76 82V96" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/></svg>`},
+  {id:'zukan', name:'こんちゅう ずかん', prices:[1000,1100,1150,1200,1500,1650], svg:`<svg viewBox="0 0 200 200"><rect x="44" y="24" width="122" height="156" rx="6" fill="#fff" ${S}/><rect x="36" y="20" width="122" height="156" rx="8" fill="#43a047" ${S}/><rect x="36" y="20" width="18" height="156" rx="6" fill="#2e7d32" ${S}/><rect x="64" y="34" width="84" height="40" rx="6" fill="#fff"/><text x="106" y="51" ${T} font-size="15" fill="#2e7d32">こんちゅう</text><text x="106" y="69" ${T} font-size="15" fill="#2e7d32">ずかん</text><path d="M106 96C102 88 104 80 112 76M106 96C110 90 118 90 120 84" fill="none" stroke="#3e2723" stroke-width="5" stroke-linecap="round"/><path d="M84 124 70 116M84 138 68 140M84 152 70 162M128 124 142 116M128 138 144 140M128 152 142 162" stroke="#3e2723" stroke-width="4" stroke-linecap="round"/><ellipse cx="106" cy="104" rx="12" ry="9" fill="#4e342e"/><ellipse cx="106" cy="140" rx="24" ry="30" fill="#6d4c41" stroke="#3e2723" stroke-width="3"/><path d="M106 112V170" stroke="#3e2723" stroke-width="3"/><ellipse cx="96" cy="128" rx="4" ry="9" fill="#fff" opacity=".3"/></svg>`},
+  {id:'soccer', name:'サッカーボール', prices:[1000,1100,1150,1200,1500,1800], svg:soccerSVG()},
+  {id:'glove', name:'グローブ', prices:[1000,1150,1200,1300,1500,1550], svg:`<svg viewBox="0 0 200 200"><path d="M50 172C28 150 24 110 32 82C36 64 50 60 56 74L60 50C62 36 78 34 80 48L84 40C88 26 104 26 106 40L110 46C114 34 130 36 130 50L128 82C140 68 160 72 162 88C164 112 150 132 140 147C130 166 110 180 85 182C70 183 58 180 50 172Z" fill="#c97a3a" ${S}/><path d="M62 78 68 128M84 52 88 124M108 48 106 122" stroke="#9a5a26" stroke-width="3" stroke-linecap="round"/><path d="M128 84C122 96 116 108 108 120" fill="none" stroke="#7a4219" stroke-width="5" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M46 164C70 176 100 176 126 166" fill="none" stroke="#7a4219" stroke-width="6" stroke-linecap="round"/><circle cx="126" cy="134" r="22" fill="#fff" ${S}/><path d="M110 120C118 128 118 140 110 148M142 120C134 128 134 140 142 148" fill="none" stroke="#e53935" stroke-width="2.5" stroke-dasharray="3 3"/></svg>`},
+];
+const STAR = `<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#fff"/></svg>`;
+
+/* ================= 設定（端末に保存） ================= */
+const STORE = 'okane-kaimono-v2';
+const DEFAULTS = {wallet:{1000:1,500:1,100:4,50:1,10:5}, level:1, showTotal:false, tapMove:true, speech:true, sound:true, items:{}};
+
+/* ================= 難易度 ================= */
+/* 値段を「最少枚数での支払い方」（日本の硬貨は大きい順に取れば最少になる）に分解し、使う種類でレベルを判定 */
+function breakdown(price){ const c = {}; let r = price; for (const d of DENOMS){ const n = Math.floor(r/d); if (n){ c[d] = n; r -= n*d; } } return c; }
+const LEVELS = [
+  {n:1, label:'レベル1', desc:'1しゅるいの お金で はらう',     test:c => Object.keys(c).length === 1 && !c[1000]},
+  {n:2, label:'レベル2', desc:'2しゅるいの お金で はらう',     test:c => Object.keys(c).length === 2 && !c[500] && !c[1000]},
+  {n:3, label:'レベル3', desc:'500円玉と 1000円札',            test:c => Object.keys(c).length <= 2 && (c[500] || c[1000])},
+  {n:4, label:'レベル4', desc:'3しゅるい いじょうの お金で はらう', test:c => Object.keys(c).length >= 3},
+];
+function levelsOf(price){ const c = breakdown(price); return LEVELS.filter(L => L.test(c)).map(L => L.n); }
+function load(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){}
+  const out = JSON.parse(JSON.stringify(DEFAULTS));
+  for (const k of ['showTotal','tapMove','speech','sound']) if (typeof s[k] === 'boolean') out[k] = s[k];
+  if ([1,2,3,4].includes(s.level)) out.level = s.level;
+  for (const d of DENOMS) if (s.wallet && Number.isInteger(s.wallet[d])) out.wallet[d] = s.wallet[d];
+  for (const it of ITEMS){
+    const v = (s.items || {})[it.id] || {};
+    const ps = Array.isArray(v.prices) ? v.prices.filter(p => Number.isInteger(p) && p > 0 && p % 10 === 0) : null;
+    out.items[it.id] = {on: v.on !== false, prices: ps && ps.length ? ps : [...it.prices]};
+  }
+  return out;
+}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch(e){} }
+let settings = load();
+
+/* ================= 音 ================= */
+let actx = null;
+function ac(){
+  if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(f, t0, dur, type='sine', gain=.18){
+  if (!settings.sound) return;
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.05);
+}
+const SFX = {
+  pick(){ tone(880,0,.06,'sine',.08); },
+  coin(){ tone(2093,0,.12,'sine',.12); tone(2794,.05,.22,'sine',.1); },
+  ok(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.35,'triangle',.18)); },
+  ng(){ tone(330,0,.2,'triangle',.2); tone(247,.2,.35,'triangle',.2); },
+};
+function say(text){
+  if (!settings.speech || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; u.rate = .9; u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+/* ================= ユーティリティ ================= */
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+function sum(c){ return DENOMS.reduce((a,d) => a + d*(c[d]||0), 0); }
+function reachable(counts){
+  const set = new Set([0]);
+  for (const d of DENOMS) for (let i = 0; i < (counts[d]||0); i++){ const add = [...set].map(v => v+d); add.forEach(v => set.add(v)); }
+  return set;
+}
+function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+/* そのレベルで出せる品物と値段の候補（今のおサイフでぴったり払えるものだけ） */
+function candidates(level){
+  const reach = reachable(settings.wallet);
+  return ITEMS.filter(it => settings.items[it.id].on)
+    .map(it => ({...it, options: settings.items[it.id].prices.filter(p => reach.has(p) && levelsOf(p).includes(level))}))
+    .filter(it => it.options.length);
+}
+function longPress(el, fn, ms=1000){
+  let timer = null;
+  const cancel = () => { clearTimeout(timer); el.classList.remove('pressing'); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('pressing'); timer = setTimeout(() => { cancel(); fn(); }, ms); });
+  ['pointerup','pointerleave','pointercancel'].forEach(t => el.addEventListener(t, cancel));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function moneyEl(d){
+  const m = document.createElement('div');
+  m.className = 'money'; m.dataset.d = d; m.style.setProperty('--k', K[d]);
+  m.innerHTML = MONEY_SVG[d];
+  return m;
+}
+
+/* ================= ゲーム ================= */
+const G = {queue:[], round:0, wallet:{}, tray:{}, busy:false, bought:[]};
+
+function startGame(){
+  ac(); // iPad ではユーザー操作のタイミングで音を有効化する必要がある
+  const payable = candidates(settings.level);
+  if (!payable.length){ $('#titleMsg').textContent = 'この レベルで かえる ものが ありません（おうちの 人は せっていを みなおしてください）'; return; }
+  $('#titleMsg').textContent = '';
+  const pick = it => ({...it, price: it.options[Math.floor(Math.random()*it.options.length)]});
+  let q = shuffle([...payable]).slice(0, ROUNDS).map(pick);
+  while (q.length < ROUNDS){ // 品物が5つ未満なら重複を許して補う（同じ品物の連続は避ける）
+    const c = payable[Math.floor(Math.random()*payable.length)];
+    if (payable.length === 1 || c.id !== q[q.length-1].id) q.push(pick(c));
+  }
+  Object.assign(G, {queue:q, round:0, bought:[], busy:false});
+  $('#barLevel').textContent = LEVELS[settings.level-1].label;
+  show('game');
+  nextItem();
+}
+
+function nextItem(){
+  const it = G.queue[G.round];
+  G.wallet = {...settings.wallet};
+  G.tray = {};
+  $('#itemImg').innerHTML = it.svg;
+  $('#itemName').textContent = it.name;
+  $('#itemPrice').innerHTML = `${it.price}<small>円</small>`;
+  const card = $('#itemCard'); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  renderProgress(); renderZones();
+  say(`${it.name}、${it.price}円`);
+}
+
+function renderProgress(){
+  $('#progress').innerHTML = Array.from({length:ROUNDS}, (_,i) =>
+    `<div class="dot ${i < G.round ? 'done' : i === G.round ? 'now' : ''}">${i < G.round ? STAR : ''}</div>`).join('');
+}
+
+function overlap(d, n){
+  if (d === 1000) return n <= 2 ? .62 : .78;
+  return n <= 3 ? .25 : n <= 6 ? .42 : n <= 10 ? .6 : .72;
+}
+function renderZone(zoneId, counts){
+  const box = document.querySelector(`#${zoneId} .coins`);
+  box.innerHTML = '';
+  for (const d of DENOMS){
+    const n = counts[d] || 0; if (!n) continue;
+    const g = document.createElement('div'); g.className = 'group';
+    for (let i = 0; i < n; i++){
+      const m = moneyEl(d);
+      if (i) m.style.marginLeft = `calc(var(--c) * ${K[d]} * -${overlap(d,n)})`;
+      g.appendChild(m);
+    }
+    box.appendChild(g);
+  }
+}
+function renderZones(){
+  renderZone('wallet', G.wallet);
+  renderZone('tray', G.tray);
+  const t = sum(G.tray);
+  $('#trayLabel').style.display = t ? 'none' : '';
+  const tt = $('#trayTotal');
+  tt.style.visibility = settings.showTotal ? 'visible' : 'hidden';
+  tt.textContent = `${t}円`;
+}
+function move(d, from, to){
+  if (!(G[from][d] > 0)) return;
+  G[from][d]--; G[to][d] = (G[to][d]||0) + 1;
+  SFX.coin(); renderZones();
+}
+
+/* ---- ドラッグ＆ドロップ（Pointer Events。iPad Safari のタッチでも動く） ---- */
+let drag = null;
+function zoneAt(x, y){
+  for (const id of ['tray','wallet']){
+    const r = document.getElementById(id).getBoundingClientRect();
+    if (x >= r.left-10 && x <= r.right+10 && y >= r.top-10 && y <= r.bottom+10) return id;
+  }
+  return null;
+}
+function setHot(id){ ['tray','wallet'].forEach(z => document.getElementById(z).classList.toggle('hot', z === id)); }
+document.addEventListener('pointerdown', e => {
+  const m = e.target.closest('#game .money');
+  if (!m || G.busy || drag) return;
+  e.preventDefault();
+  const r = m.getBoundingClientRect();
+  drag = {el:m, d:+m.dataset.d, from:m.closest('.zone').id, x0:e.clientX, y0:e.clientY, w:r.width, h:r.height, id:e.pointerId, moved:false, ghost:null};
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.moved && Math.hypot(dx, dy) > 8){
+    drag.moved = true;
+    const gh = document.createElement('div');
+    gh.className = 'ghost'; gh.style.width = drag.w + 'px'; gh.innerHTML = MONEY_SVG[drag.d];
+    document.body.appendChild(gh); drag.ghost = gh;
+    drag.el.classList.add('lifted'); SFX.pick();
+  }
+  if (drag.ghost){
+    drag.ghost.style.transform = `translate(${e.clientX - drag.w/2}px, ${e.clientY - drag.h/2}px) scale(1.12)`;
+    const z = zoneAt(e.clientX, e.clientY);
+    setHot(z && z !== drag.from ? z : null);
+  }
+});
+function endDrag(e, cancelled){
+  if (!drag || e.pointerId !== drag.id) return;
+  const dr = drag; drag = null;
+  setHot(null);
+  if (dr.ghost) dr.ghost.remove();
+  dr.el.classList.remove('lifted');
+  if (cancelled) return;
+  if (dr.moved){
+    const z = zoneAt(e.clientX, e.clientY);
+    if (z && z !== dr.from) move(dr.d, dr.from, z);
+  } else if (settings.tapMove){
+    move(dr.d, dr.from, dr.from === 'wallet' ? 'tray' : 'wallet');
+  }
+}
+document.addEventListener('pointerup', e => endDrag(e, false));
+document.addEventListener('pointercancel', e => endDrag(e, true));
+
+/* ---- はらう ---- */
+function feedback(html, cls){
+  const f = $('#feedback');
+  f.innerHTML = `<div class="bubble ${cls}">${html}</div>`;
+  f.classList.add('show');
+}
+function hideFeedback(){ $('#feedback').classList.remove('show'); }
+function confetti(){
+  const colors = ['#ff6b6b','#ffd43b','#69db7c','#4dabf7','#da77f2','#ffa94d'];
+  for (let i = 0; i < 30; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random()*.4 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2400);
+  }
+}
+$('#payBtn').addEventListener('click', () => {
+  if (G.busy) return;
+  const it = G.queue[G.round], paid = sum(G.tray);
+  G.busy = true;
+  if (paid === it.price){
+    SFX.ok(); confetti();
+    feedback('ありがとう ございました！', 'ok');
+    say('ありがとうございました');
+    G.bought.push(it); G.round++; renderProgress();
+    setTimeout(() => {
+      hideFeedback(); G.busy = false;
+      if (G.round >= ROUNDS) showResult(); else nextItem();
+    }, 2200);
+  } else {
+    SFX.ng();
+    const msg = paid < it.price ? 'お金が たりません' : 'お金が おおすぎます';
+    feedback(`${msg}<small>トレーの お金を たしかめてみよう</small>`, 'ng');
+    say(msg);
+    const close = () => { hideFeedback(); G.busy = false; clearTimeout(timer); $('#feedback').removeEventListener('pointerdown', close); };
+    const timer = setTimeout(close, 2200);
+    $('#feedback').addEventListener('pointerdown', close);
+  }
+});
+
+function showResult(){
+  $('#bought').innerHTML = G.bought.map(it => `<div>${it.svg}${it.name}</div>`).join('');
+  show('result');
+  say('ぜんぶ かえたね！');
+}
+
+/* ================= 設定画面 ================= */
+function renderSettings(){
+  $('#setWallet').innerHTML = [10,50,100,500,1000].map(d => `
+    <div class="srow">
+      <div class="sm"><div class="money" style="--k:${d===1000?1.9:K[d]}">${MONEY_SVG[d]}</div></div>
+      <div class="sl">${d}円</div>
+      <button class="step" data-d="${d}" data-s="-1">−</button>
+      <div class="cnt">${settings.wallet[d]}</div>
+      <button class="step" data-d="${d}" data-s="1">＋</button>
+      <div>まい</div>
+    </div>`).join('') + `<div class="wtotal">合計 ${sum(settings.wallet)}円</div>`;
+  const reach = reachable(settings.wallet);
+  $('#setItems').innerHTML = ITEMS.map(it => {
+    const s = settings.items[it.id];
+    const chips = s.prices.map(p => {
+      const ok = reach.has(p), lv = levelsOf(p);
+      return `<span class="pchip ${ok ? '' : 'ng'}" title="${ok ? '' : '今のおサイフでは払えません'}">${p}<i>${lv.length ? 'Lv' + lv.join('/') : '−'}</i></span>`;
+    }).join('');
+    return `<div class="icard ${s.on ? '' : 'off'}">
+      ${it.svg}<div class="nm">${it.name}</div>
+      <div class="pchips">${chips}</div>
+      <input type="text" class="pinput" value="${s.prices.join(', ')}" data-price="${it.id}" aria-label="${it.name}の値段（カンマ区切り）">
+      <label><input type="checkbox" data-on="${it.id}" ${s.on ? 'checked' : ''}> 出題する</label>
+    </div>`;
+  }).join('');
+  $('#setWarn').innerHTML = LEVELS.map(L => {
+    const n = candidates(L.n).length;
+    return `<div class="${n < ROUNDS ? 'ng' : ''}">${L.label}（${L.desc}）：${n}品${n === 0 ? ' ⚠ 出題できません' : n < ROUNDS ? ' ⚠ 同じ品物がくり返し出ます' : ''}</div>`;
+  }).join('');
+  $('#optTotal').checked = settings.showTotal;
+  $('#optTap').checked = settings.tapMove;
+  $('#optSpeech').checked = settings.speech;
+  $('#optSound').checked = settings.sound;
+}
+$('#settings').addEventListener('click', e => {
+  const b = e.target.closest('.step');
+  if (!b) return;
+  const d = +b.dataset.d;
+  settings.wallet[d] = Math.max(0, Math.min(20, settings.wallet[d] + (+b.dataset.s)));
+  renderSettings();
+});
+$('#settings').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.price){
+    const ps = [...new Set(t.value.split(/[^0-9]+/).filter(Boolean).map(v => Math.round(parseInt(v, 10) / 10) * 10).filter(v => v >= 10 && v <= 9990))].sort((a,b) => a-b);
+    if (ps.length) settings.items[t.dataset.price].prices = ps;
+  } else if (t.dataset.on){
+    settings.items[t.dataset.on].on = t.checked;
+  } else if (t.id === 'optTotal') settings.showTotal = t.checked;
+  else if (t.id === 'optTap') settings.tapMove = t.checked;
+  else if (t.id === 'optSpeech') settings.speech = t.checked;
+  else if (t.id === 'optSound') settings.sound = t.checked;
+  renderSettings();
+});
+$('#saveSettings').addEventListener('click', () => { save(); renderTabs(); show('title'); });
+$('#resetSettings').addEventListener('click', () => {
+  if (!confirm('はじめの せっていに もどしますか？')) return;
+  try { localStorage.removeItem(STORE); } catch(e){}
+  settings = load(); renderSettings();
+});
+
+/* ================= 起動 ================= */
+$('#titleItems').innerHTML = ['ramen','cake','icecream','apple'].map(id => ITEMS.find(i => i.id === id).svg).join('');
+function renderTabs(){
+  $('#levelTabs').innerHTML = LEVELS.map(L => `<button class="tab" role="tab" data-lv="${L.n}" aria-selected="${settings.level === L.n}">${L.label}</button>`).join('');
+  let d = document.getElementById('levelDesc');
+  if (!d){ d = document.createElement('div'); d.id = 'levelDesc'; d.className = 'level-desc'; $('#levelTabs').after(d); }
+  d.textContent = LEVELS[settings.level-1].desc;
+  $('#titleMsg').textContent = '';
+}
+$('#levelTabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  settings.level = +b.dataset.lv; save(); renderTabs(); SFX.pick();
+});
+renderTabs();
+$('#startBtn').addEventListener('click', startGame);
+$('#againBtn').addEventListener('click', startGame);
+$('#toTitleBtn').addEventListener('click', () => show('title'));
+longPress($('#openSettings'), () => { settings = load(); renderSettings(); show('settings'); $('#settings').scrollTop = 0; });
+longPress($('#homeBtn'), () => { hideFeedback(); G.busy = false; show('title'); });
+document.addEventListener('gesturestart', e => e.preventDefault());   // ピンチズーム防止
+document.addEventListener('dblclick', e => e.preventDefault());
+</script>
+</body>
+</html>
