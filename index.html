@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="おかいもの">
-<title>おかいもの ごっこ</title>
+<meta name="apple-mobile-web-app-title" content="買い物ゲーム">
+<title>買い物ゲーム</title>
 <style>
 :root{
   --c: 10.5vmin;               /* 10円玉の直径。ほかのお金はこれを基準に実物比で拡大縮小 */
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 </svg>
 
 <section id="title" class="screen active">
-  <h1>おかいもの ごっこ</h1>
+  <h1>買い物ゲーム</h1>
   <div class="title-items" id="titleItems"></div>
   <div class="tabs" id="levelTabs" role="tablist"></div>
   <button class="big-btn" id="startBtn">はじめる</button>
@@ -206,10 +206,10 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 </section>
 
 <section id="result" class="screen">
-  <h2>ぜんぶ かえたね！</h2>
+  <h2 id="resultTitle">ぜんぶ かえたね！</h2>
   <div class="bought" id="bought"></div>
   <div class="row">
-    <button class="big-btn" id="againBtn">もういちど</button>
+    <button class="big-btn" id="againBtn">つぎの レベルへ</button>
     <button class="sub-btn" id="toTitleBtn">おわる</button>
   </div>
 </section>
@@ -561,8 +561,11 @@ $('#payBtn').addEventListener('click', () => {
 
 function showResult(){
   $('#bought').innerHTML = G.bought.map(it => `<div>${it.svg}${it.name}</div>`).join('');
+  const last = settings.level >= LEVELS.length;
+  $('#againBtn').textContent = last ? 'もういちど' : 'つぎの レベルへ';
+  $('#resultTitle').textContent = last ? 'ぜんぶの レベルが おわったね！' : `${LEVELS[settings.level-1].label} クリア！`;
   show('result');
-  say('ぜんぶ かえたね！');
+  say($('#resultTitle').textContent);
 }
 
 /* ================= 設定画面 ================= */
@@ -641,7 +644,10 @@ $('#levelTabs').addEventListener('click', e => {
 });
 renderTabs();
 $('#startBtn').addEventListener('click', startGame);
-$('#againBtn').addEventListener('click', startGame);
+$('#againBtn').addEventListener('click', () => {
+  if (settings.level < LEVELS.length){ settings.level++; save(); renderTabs(); }
+  startGame();
+});
 $('#toTitleBtn').addEventListener('click', () => show('title'));
 longPress($('#openSettings'), () => { settings = load(); renderSettings(); show('settings'); $('#settings').scrollTop = 0; });
 longPress($('#homeBtn'), () => { hideFeedback(); G.busy = false; show('title'); });
