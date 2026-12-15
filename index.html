@@ -40,12 +40,11 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 /* ---------- ゲーム ---------- */
 #game{touch-action:none}
 .game{flex:1;display:grid;gap:2vmin;padding:1.6vmin 2.5vmin 2.5vmin;min-height:0;
-  grid-template-columns:minmax(0,34fr) minmax(0,66fr);
-  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,46fr) minmax(0,54fr);
+  grid-template-rows:auto minmax(0,1fr) 36vh;
   grid-template-areas:"bar bar" "item tray" "wallet wallet"}
 @media (orientation:portrait){
-  .game{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "item" "tray" "wallet"}
-  .item-card{flex-direction:row;gap:4vmin}
+  .game{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) 30vh;grid-template-areas:"bar" "item" "tray" "wallet"}
 }
 .bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;gap:2vmin}
 #homeBtn{width:8vmin;height:8vmin;border-radius:2vmin;background:#fff;box-shadow:0 .5vmin 0 #e6d3b3;display:grid;place-items:center}
@@ -68,13 +67,19 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 .levels-sum{margin-top:12px;line-height:1.9;font-weight:700}
 .levels-sum .ng{color:var(--ng)}
 
-.item-card{grid-area:item;background:#fff;border-radius:3vmin;box-shadow:0 .8vmin 0 #f0d9b5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vmin;min-height:0}
+.item-card{grid-area:item;background:#fff;border-radius:3vmin;box-shadow:0 .8vmin 0 #f0d9b5;display:flex;align-items:center;justify-content:center;gap:1vmin;padding:2vmin;min-height:0}
 .item-card.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
-#itemImg svg{width:24vmin;height:24vmin;display:block}
-#itemName{font-size:4.4vmin;font-weight:900}
-#itemPrice{font-size:10vmin;font-weight:900;color:#d9480f;line-height:1.1}
-#itemPrice small{font-size:5vmin;margin-left:.5vmin}
 
+#itemImg svg{width:24vmin;height:24vmin;display:block}
+/* 値札 */
+.tag{position:relative;transform:rotate(-6deg);transform-origin:0 50%;padding:2.2vmin 3vmin 2.4vmin 6.5vmin;min-width:26vmin;margin-left:1vmin}
+.tag-bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tag-in{position:relative;text-align:center}
+.tag-hole{position:absolute;left:1.6vmin;top:50%;width:4vmin;height:4vmin;transform:translateY(-50%)}
+.tag::before{content:"";position:absolute;right:100%;top:50%;width:5vmin;height:.5vmin;margin-right:-3.4vmin;background:#c0392b;border-radius:1vmin;transform:rotate(8deg)}
+#itemName{font-size:3.6vmin;font-weight:900;border-bottom:.35vmin dashed #d9b98a;padding-bottom:.8vmin;margin-bottom:.4vmin;white-space:nowrap}
+#itemPrice{font-size:8.5vmin;font-weight:900;color:#d9480f;line-height:1.1;white-space:nowrap}
+#itemPrice small{font-size:4.6vmin;margin-left:.4vmin}
 .tray-wrap{grid-area:tray;display:flex;gap:2vmin;min-height:0}
 .zone{position:relative;display:flex;align-items:center;justify-content:center;padding:2.5vmin;border-radius:3vmin;min-height:0}
 .tray{flex:1;background:linear-gradient(#d7e8f5,#b9d3e8);border:.8vmin solid #8fb3d1;box-shadow:inset 0 1vmin 2vmin rgba(0,0,0,.15)}
@@ -84,14 +89,25 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 #payBtn:active{transform:translateY(1vmin);box-shadow:0 .2vmin 0 var(--accent-d)}
 #trayTotal{font-size:3.4vmin;font-weight:900;background:#fff;border-radius:2vmin;padding:1vmin 2vmin;white-space:nowrap}
 
-.wallet{grid-area:wallet;min-height:28vmin;background:linear-gradient(#b97c4d,#8d5832);box-shadow:0 .8vmin 0 #6b4024}
-.wallet::before{content:"";position:absolute;inset:1.4vmin;border:.45vmin dashed rgba(255,230,200,.55);border-radius:2vmin;pointer-events:none}
-.wallet-tag{position:absolute;left:3vmin;top:-2.4vmin;background:#6b4024;color:#ffe8cc;font-weight:900;font-size:3vmin;padding:.6vmin 2.4vmin;border-radius:99px;z-index:2}
+/* がま口財布 */
+.wallet{grid-area:wallet;margin-top:4.5vmin;padding:4.5vmin 4vmin 3vmin;
+  border-radius:2.5vmin 2.5vmin 9vmin 9vmin;border:.5vmin solid #1d2f52;
+  background-color:#2f4b7c;
+  background-image:radial-gradient(rgba(255,255,255,.16) 14%,transparent 16%),radial-gradient(rgba(255,255,255,.16) 14%,transparent 16%),linear-gradient(rgba(255,255,255,.08),rgba(0,0,0,.18));
+  background-size:4.6vmin 4.6vmin,4.6vmin 4.6vmin,100% 100%;background-position:0 0,2.3vmin 2.3vmin,0 0;
+  box-shadow:0 1vmin 0 #1d2f52, inset 0 -2vmin 3vmin rgba(0,0,0,.25)}
+.wallet::before{content:"";position:absolute;inset:4vmin 1.6vmin 1.6vmin;border:.35vmin dashed rgba(255,255,255,.35);border-radius:1.5vmin 1.5vmin 7.5vmin 7.5vmin;pointer-events:none}
+.wallet-frame{position:absolute;left:-1vmin;right:-1vmin;top:-1.8vmin;height:3.6vmin;border-radius:1.8vmin;background:linear-gradient(#fff6cf,#e3c05a 40%,#b8901f 75%,#8c6a16);box-shadow:0 .5vmin .6vmin rgba(0,0,0,.3);z-index:2;pointer-events:none}
+.wallet-clasp{position:absolute;left:50%;top:-6.6vmin;transform:translateX(-50%);display:flex;z-index:3;pointer-events:none}
+.wallet-clasp i{width:5vmin;height:5vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe6,#e0bd52 45%,#8c6a16);box-shadow:0 .4vmin .5vmin rgba(0,0,0,.35);position:relative}
+.wallet-clasp i:first-child{margin-right:-.8vmin;z-index:1}
+.wallet-clasp i::after{content:"";position:absolute;left:50%;top:80%;width:1.2vmin;height:2.6vmin;transform:translateX(-50%);background:linear-gradient(90deg,#8c6a16,#e3c05a,#8c6a16);z-index:-1}
+.wallet-tag{position:absolute;left:4vmin;top:-6.2vmin;background:#1d2f52;color:#fff;font-weight:900;font-size:3vmin;padding:.6vmin 2.4vmin;border-radius:99px;z-index:2}
 .zone.hot{outline:1vmin solid #ffd43b;outline-offset:-.5vmin}
 
-.coins{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2.4vmin 4vmin;width:100%;position:relative;z-index:1}
-.group{display:flex;align-items:center}
-.money{width:calc(var(--c) * var(--k));flex:none;filter:drop-shadow(0 .5vmin .3vmin rgba(0,0,0,.3));touch-action:none;cursor:grab}
+.coins{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:calc(2vmin * var(--s,1)) calc(4.5vmin * var(--s,1));width:100%;max-height:100%;position:relative;z-index:1}
+.group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(1.2vmin * var(--s,1));max-width:calc(var(--c) * var(--k) * var(--s,1) * 5 + 5vmin)}
+.money{width:calc(var(--c) * var(--k) * var(--s,1));flex:none;filter:drop-shadow(0 .5vmin .4vmin rgba(0,0,0,.35));touch-action:none;cursor:grab}
 .money svg{display:block;width:100%;height:auto;pointer-events:none}
 .money.lifted{opacity:.2}
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;filter:drop-shadow(0 1.6vmin 1.2vmin rgba(0,0,0,.35));will-change:transform}
@@ -155,11 +171,18 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
 <!-- グラデーション定義は1か所にまとめる（display:none の中だと Safari で参照できなくなるため） -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <radialGradient id="gCopper" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f6b885"/><stop offset=".55" stop-color="#c8743c"/><stop offset="1" stop-color="#93501f"/></radialGradient>
-    <radialGradient id="gSilver" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d3d9de"/><stop offset="1" stop-color="#959ea8"/></radialGradient>
-    <radialGradient id="gGold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#dcb84e"/><stop offset="1" stop-color="#a8842a"/></radialGradient>
-    <radialGradient id="gPale" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fdf9e6"/><stop offset=".6" stop-color="#ddd5ad"/><stop offset="1" stop-color="#b6ac7c"/></radialGradient>
-    <linearGradient id="gBill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edff"/><stop offset=".5" stop-color="#c5d1f4"/><stop offset="1" stop-color="#d6edf5"/></linearGradient>
+    <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9c9a0"/><stop offset=".3" stop-color="#dc8f57"/><stop offset=".65" stop-color="#b5622c"/><stop offset="1" stop-color="#84431b"/></linearGradient>
+    <linearGradient id="gCopperIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a95c2a"/><stop offset=".55" stop-color="#c87a43"/><stop offset="1" stop-color="#e7a874"/></linearGradient>
+    <linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e1e5e9"/><stop offset=".65" stop-color="#b8bfc6"/><stop offset="1" stop-color="#8a939c"/></linearGradient>
+    <linearGradient id="gSilverIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b1b8bf"/><stop offset=".55" stop-color="#d6dbe0"/><stop offset="1" stop-color="#f3f5f7"/></linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".3" stop-color="#e6c662"/><stop offset=".65" stop-color="#c49d3a"/><stop offset="1" stop-color="#94731f"/></linearGradient>
+    <linearGradient id="gPale" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfcab4"/><stop offset=".5" stop-color="#ebe8dc"/><stop offset="1" stop-color="#fbfaf4"/></linearGradient>
+    <linearGradient id="gBill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe6f7"/><stop offset=".45" stop-color="#c3cdee"/><stop offset=".75" stop-color="#d3dcf3"/><stop offset="1" stop-color="#c9e2ec"/></linearGradient>
+    <linearGradient id="gHolo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset=".2" stop-color="#f6d8f0"/><stop offset=".4" stop-color="#d4f0f7"/><stop offset=".6" stop-color="#f7f1cf"/><stop offset=".8" stop-color="#d9def7"/><stop offset="1" stop-color="#eef2f6"/></linearGradient>
+    <pattern id="pWave" width="16" height="5" patternUnits="userSpaceOnUse"><path d="M0 2.5Q4 0 8 2.5T16 2.5" fill="none" stroke="#8fa2d6" stroke-width=".45" opacity=".7"/></pattern>
+    <path id="arcTop" d="M14,50 A36,36 0 0,1 86,50"/>
+    <path id="arcBot" d="M12,50 A38,38 0 0,0 88,50"/>
+    <radialGradient id="gClasp" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".45" stop-color="#e0bd52"/><stop offset="1" stop-color="#8c6a16"/></radialGradient>
     <clipPath id="ballClip"><circle cx="100" cy="100" r="76"/></clipPath>
   </defs>
 </svg>
@@ -182,9 +205,16 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
     </div>
     <div class="item-card" id="itemCard">
       <div id="itemImg"></div>
-      <div>
-        <div id="itemName"></div>
-        <div id="itemPrice"></div>
+      <div class="tag">
+        <svg class="tag-bg" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M34 3H190Q197 3 197 10V110Q197 117 190 117H34L4 60Z" fill="#fffaf0" stroke="#c99a5b" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          <path d="M38 9H186Q191 9 191 14V106Q191 111 186 111H38L12 60Z" fill="none" stroke="#e9cfa6" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="tag-hole" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="7" fill="#fff" stroke="#c99a5b" stroke-width="3"/><circle cx="20" cy="20" r="3.5" fill="#e8d3b0"/></svg>
+        <div class="tag-in">
+          <div id="itemName"></div>
+          <div id="itemPrice"></div>
+        </div>
       </div>
     </div>
     <div class="tray-wrap">
@@ -198,6 +228,8 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;tou
       </div>
     </div>
     <div id="wallet" class="zone wallet">
+      <div class="wallet-frame"></div>
+      <div class="wallet-clasp"><i></i><i></i></div>
       <div class="wallet-tag">おサイフ</div>
       <div class="coins"></div>
     </div>
@@ -247,31 +279,88 @@ const DENOMS = [1000, 500, 100, 50, 10];
 /* 10円玉の直径を1としたときの表示幅（硬貨は実寸比、千円札は画面に収まる大きさに調整） */
 const K = {10:1, 50:21/23.5, 100:22.6/23.5, 500:26.5/23.5, 1000:2.9};
 
-/* ================= お金のイラスト ================= */
-function sprig(x, y, dir){
-  let s = '';
-  for (let i = -1; i <= 1; i++) s += `<ellipse cx="${x}" cy="${y+i*11}" rx="3.2" ry="6.5" fill="#83411a" opacity=".7" transform="rotate(${dir*25} ${x} ${y+i*11})"/>`;
-  return s;
-}
-function ring(r, n, rad, fill, op){
-  let s = '';
-  for (let i = 0; i < n; i++){ const a = i/n*Math.PI*2; s += `<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" r="${rad}" fill="${fill}" opacity="${op}"/>`; }
-  return s;
-}
-function sakura(cx, cy){
-  let s = '';
-  for (let i = 0; i < 5; i++){ const a = -Math.PI/2 + i/5*Math.PI*2; s += `<circle cx="${(cx+Math.cos(a)*4.5).toFixed(1)}" cy="${(cy+Math.sin(a)*4.5).toFixed(1)}" r="3.6" fill="#a7afb7"/>`; }
-  return s + `<circle cx="${cx}" cy="${cy}" r="2" fill="#7d868f"/>`;
-}
+/* ================= お金のイラスト（本物に寄せたデフォルメ） ================= */
+const FONT = 'font-family="Hiragino Sans, Hiragino Kaku Gothic ProN, sans-serif"';
 const T = 'text-anchor="middle" font-weight="900" font-family="Hiragino Maru Gothic ProN, Hiragino Sans, sans-serif"';
+/* 打ち出し（浮き彫り）っぽく見せる文字：左上に明るい影、右下に暗い影 */
+function emboss(txt, x, y, size, mid, light, dark, weight=700, extra=''){
+  const a = `x="${x}" text-anchor="middle" font-size="${size}" font-weight="${weight}" ${FONT} ${extra}`;
+  return `<text ${a} y="${y}" dx="-.7" dy="-.7" fill="${light}">${txt}</text><text ${a} y="${y}" dx=".7" dy=".7" fill="${dark}">${txt}</text><text ${a} y="${y}" fill="${mid}">${txt}</text>`;
+}
+/* ふちのギザギザ */
+function reed(n, r1, r2, color, slant=0){
+  let s = '';
+  for (let i = 0; i < n; i++){
+    const a = i/n*Math.PI*2, b = a + slant;
+    s += `<line x1="${(50+Math.cos(a)*r1).toFixed(2)}" y1="${(50+Math.sin(a)*r1).toFixed(2)}" x2="${(50+Math.cos(b)*r2).toFixed(2)}" y2="${(50+Math.sin(b)*r2).toFixed(2)}"/>`;
+  }
+  return `<g stroke="${color}" stroke-width=".9" opacity=".55">${s}</g>`;
+}
+/* 10円玉の常盤木（ときわぎ）の枝 */
+function branch(dir){
+  const pts = [[0,0],[3,-9],[5,-18],[5.5,-27],[4.5,-36]];
+  let s = `<path d="M${50+dir*22} 74 Q${50+dir*33} 58 ${50+dir*28} 34" fill="none" stroke="#7a3a15" stroke-width="1.4"/>`;
+  [[72,-1],[64,1],[56,-1],[48,1],[40,-1]].forEach(([y,side],i) => {
+    const x = 50 + dir*(22 + [3,8,10,9,6][i]);
+    s += `<ellipse cx="${x + side*dir*3}" cy="${y}" rx="2.4" ry="5" fill="#8f4a1f" transform="rotate(${dir*(side>0?40:-25)} ${x + side*dir*3} ${y})"/>`;
+  });
+  return s;
+}
+const YEAR = '令和六年';
 const MONEY_SVG = {
-  10: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gCopper)" stroke="#6e3415" stroke-width="2"/><circle cx="50" cy="50" r="40" fill="none" stroke="#7d3c18" stroke-width="1.5" opacity=".6"/>${sprig(21,50,-1)}${sprig(79,50,1)}<text x="50" y="61" ${T} font-size="31" fill="#6e3415">10</text></svg>`,
-  50: `<svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M2,50a48,48 0 1,0 96,0a48,48 0 1,0 -96,0Z M40,50a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z" fill="url(#gSilver)" stroke="#6f7881" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="none" stroke="#6f7881" stroke-width="1.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#7f8891" stroke-width="1.2" opacity=".6"/><text x="50" y="35" ${T} font-size="22" fill="#59616a">50</text></svg>`,
-  100:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gSilver)" stroke="#6f7881" stroke-width="2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#7f8891" stroke-width="1.2" opacity=".6"/>${sakura(50,24)}<text x="50" y="66" ${T} font-size="27" fill="#59616a">100</text></svg>`,
-  500:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#gGold)" stroke="#8a6a1c" stroke-width="2"/>${ring(40,28,1.3,'#8a6a1c',.55)}<circle cx="50" cy="50" r="32" fill="url(#gPale)" stroke="#8a7d4c" stroke-width="1.5"/><text x="50" y="59" ${T} font-size="24" fill="#6b5a22">500</text></svg>`,
-  1000:`<svg viewBox="0 0 200 100"><rect x="1" y="1" width="198" height="98" rx="5" fill="url(#gBill)" stroke="#5b6fa8" stroke-width="2"/><rect x="7" y="7" width="186" height="86" rx="3" fill="none" stroke="#7d8fc4" stroke-width="1.5" stroke-dasharray="4 2"/><circle cx="152" cy="50" r="29" fill="#eef2ff" stroke="#9fb0de" stroke-width="2"/><text x="152" y="47" ${T} font-size="11" fill="#5b6fa8">こども</text><text x="152" y="61" ${T} font-size="11" fill="#5b6fa8">ぎんこう</text><text x="30" y="26" ${T} font-size="14" fill="#3f5193">1000</text><text x="68" y="62" ${T} font-size="34" fill="#2f3f7a">1000</text><text x="68" y="83" ${T} font-size="14" fill="#3f5193">円</text><text x="176" y="91" ${T} font-size="9" fill="#3f5193">1000</text></svg>`,
+  10: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48.5" fill="url(#gCopper)" stroke="#6b3313" stroke-width="1"/>
+    <circle cx="50" cy="50" r="43" fill="url(#gCopperIn)"/>
+    <circle cx="50" cy="50" r="43" fill="none" stroke="#f6c49b" stroke-width=".8" opacity=".7"/>
+    ${branch(-1)}${branch(1)}
+    ${emboss('日本国',50,25,8,'#a35a28','#f3bb8e','#6b3313')}
+    ${emboss('10',50,62,28,'#b8692f','#f7c9a2','#6b3313',800)}
+    ${emboss(YEAR,50,85,6.5,'#a35a28','#f3bb8e','#6b3313')}
+  </svg>`,
+  50: `<svg viewBox="0 0 100 100">
+    <path fill-rule="evenodd" d="M1.5,50a48.5,48.5 0 1,0 97,0a48.5,48.5 0 1,0 -97,0Z M41,50a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" fill="url(#gSilver)" stroke="#6f7881" stroke-width="1"/>
+    ${reed(90,46.2,48.3,'#6f7881')}
+    <path fill-rule="evenodd" d="M7,50a43,43 0 1,0 86,0a43,43 0 1,0 -86,0Z M40,50a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z" fill="url(#gSilverIn)"/>
+    <circle cx="50" cy="50" r="9" fill="none" stroke="#7d868f" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="11.5" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/>
+    ${emboss('50',50,34,19,'#aab2ba','#ffffff','#68717a',800)}
+    ${emboss(YEAR,50,76,7,'#9aa3ab','#ffffff','#68717a')}
+  </svg>`,
+  100: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48.5" fill="url(#gSilver)" stroke="#6f7881" stroke-width="1"/>
+    ${reed(100,46.2,48.3,'#6f7881')}
+    <circle cx="50" cy="50" r="43" fill="url(#gSilverIn)"/>
+    <circle cx="50" cy="50" r="43" fill="none" stroke="#fff" stroke-width=".8" opacity=".8"/>
+    ${emboss('100',50,59,24,'#aab2ba','#ffffff','#68717a',800)}
+    ${emboss(YEAR,50,79,7,'#9aa3ab','#ffffff','#68717a')}
+  </svg>`,
+  500: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48.5" fill="url(#gGold)" stroke="#7d5f17" stroke-width="1"/>
+    ${reed(64,46,48.3,'#7d5f17',.06)}
+    <circle cx="50" cy="50" r="44.5" fill="none" stroke="#fff4c2" stroke-width=".8" opacity=".7"/>
+    ${(() => { let s=''; for (let i=0;i<72;i++){ const a=i/72*Math.PI*2; s+=`<line x1="${(50+Math.cos(a)*32.5).toFixed(2)}" y1="${(50+Math.sin(a)*32.5).toFixed(2)}" x2="${(50+Math.cos(a)*35.5).toFixed(2)}" y2="${(50+Math.sin(a)*35.5).toFixed(2)}"/>`; } return `<g stroke="#9b7a22" stroke-width=".5" opacity=".5">${s}</g>`; })()}
+    <text font-size="6.5" font-weight="700" ${FONT} fill="#7d5f17"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">日本国</textPath></text>
+    <text font-size="6.5" font-weight="700" ${FONT} fill="#7d5f17"><textPath href="#arcBot" startOffset="50%" text-anchor="middle">${YEAR}</textPath></text>
+    <circle cx="50" cy="50" r="31" fill="#b8692f"/>
+    <circle cx="50" cy="50" r="29.5" fill="url(#gPale)"/>
+    ${emboss('500',50,58,20,'#b9b29a','#ffffff','#6f6a55',800)}
+  </svg>`,
+  1000: `<svg viewBox="0 0 200 101">
+    <rect x=".5" y=".5" width="199" height="100" rx="3" fill="url(#gBill)" stroke="#8796c4" stroke-width="1"/>
+    <rect x="4" y="4" width="192" height="93" rx="2" fill="url(#pWave)"/>
+    <rect x="14" y="0.5" width="13" height="100" fill="url(#gHolo)" opacity=".95"/>
+    <rect x="14" y="0.5" width="13" height="100" fill="none" stroke="#b6c0d8" stroke-width=".6"/>
+    <ellipse cx="152" cy="50" rx="30" ry="36" fill="#eef1fb" opacity=".9"/>
+    <ellipse cx="152" cy="50" rx="30" ry="36" fill="none" stroke="#9eacd8" stroke-width=".8"/>
+    <g fill="none" stroke="#b9c4e6" stroke-width="1.2" opacity=".9"><path d="M152 26c-10 10-10 38 0 48c10-10 10-38 0-48Z"/><path d="M128 50c10-10 38-10 48 0c-10 10-38 10-48 0Z"/></g>
+    <text x="85" y="17" text-anchor="middle" font-size="9" font-weight="700" ${FONT} fill="#2d3f7a" letter-spacing="1">こども銀行券</text>
+    <text x="186" y="18" text-anchor="end" font-size="11" font-weight="800" ${FONT} fill="#2d3f7a">1000</text>
+    <text x="85" y="48" text-anchor="middle" font-size="13" font-weight="700" ${FONT} fill="#3b4f8f">千円</text>
+    <text x="34" y="90" font-size="32" font-weight="800" ${FONT} fill="#24356e" letter-spacing="-1">1000</text>
+    <text x="186" y="92" text-anchor="end" font-size="6.5" font-weight="700" ${FONT} fill="#5a6aa0" letter-spacing=".5">KD 123456 Q</text>
+    <circle cx="123" cy="18" r="5" fill="none" stroke="#3b4f8f" stroke-width="1"/>
+  </svg>`,
 };
-
 /* ================= 買うもののイラスト ================= */
 function soccerSVG(){
   const pent = (cx, cy, r, rot) => Array.from({length:5}, (_,i) => { const a = rot + i*Math.PI*2/5; return `${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`; }).join(' ');
@@ -433,22 +522,26 @@ function renderProgress(){
     `<div class="dot ${i < G.round ? 'done' : i === G.round ? 'now' : ''}">${i < G.round ? STAR : ''}</div>`).join('');
 }
 
-function overlap(d, n){
-  if (d === 1000) return n <= 2 ? .62 : .78;
-  return n <= 3 ? .25 : n <= 6 ? .42 : n <= 10 ? .6 : .72;
-}
 function renderZone(zoneId, counts){
-  const box = document.querySelector(`#${zoneId} .coins`);
+  const zone = document.getElementById(zoneId), box = zone.querySelector('.coins');
   box.innerHTML = '';
   for (const d of DENOMS){
     const n = counts[d] || 0; if (!n) continue;
-    const g = document.createElement('div'); g.className = 'group';
-    for (let i = 0; i < n; i++){
-      const m = moneyEl(d);
-      if (i) m.style.marginLeft = `calc(var(--c) * ${K[d]} * -${overlap(d,n)})`;
-      g.appendChild(m);
-    }
+    const g = document.createElement('div'); g.className = 'group'; g.style.setProperty('--k', K[d]);
+    for (let i = 0; i < n; i++) g.appendChild(moneyEl(d));
     box.appendChild(g);
+  }
+  fitZone(zone, box);
+}
+/* お金を重ねずに並べ、はみ出すときだけ全体を少しずつ小さくする */
+function fitZone(zone, box){
+  const cs = getComputedStyle(zone);
+  const availH = zone.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const availW = zone.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  let s = 1;
+  box.style.setProperty('--s', s);
+  while ((box.scrollHeight > availH + 1 || box.scrollWidth > availW + 1) && s > .35){
+    s -= .05; box.style.setProperty('--s', s.toFixed(2));
   }
 }
 function renderZones(){
@@ -644,6 +737,7 @@ $('#levelTabs').addEventListener('click', e => {
 });
 renderTabs();
 $('#startBtn').addEventListener('click', startGame);
+window.addEventListener('resize', () => { if ($('#game').classList.contains('active')) renderZones(); });
 $('#againBtn').addEventListener('click', () => {
   if (settings.level < LEVELS.length){ settings.level++; save(); renderTabs(); }
   startGame();
